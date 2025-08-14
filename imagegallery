@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Responsive Image Gallery</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background: #1e1e2f;
+        color: white;
+    }
+    h1 {
+        text-align: center;
+        padding: 20px;
+    }
+    .filter-buttons {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    .filter-buttons button {
+        background: #ff4b5c;
+        border: none;
+        color: white;
+        padding: 10px 15px;
+        margin: 5px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    .filter-buttons button:hover {
+        background: #ff1e3c;
+    }
+    .gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+        padding: 15px;
+    }
+    .gallery img {
+        width: 100%;
+        height: auto;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .gallery img:hover {
+        transform: scale(1.05);
+        opacity: 0.9;
+    }
+    /* Lightbox */
+    .lightbox {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.9);
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+    .lightbox img {
+        max-width: 90%;
+        max-height: 80%;
+        border-radius: 10px;
+    }
+    .lightbox .controls {
+        margin-top: 10px;
+    }
+    .lightbox button {
+        background: #ff4b5c;
+        border: none;
+        color: white;
+        padding: 10px 15px;
+        margin: 5px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+    .lightbox button:hover {
+        background: #ff1e3c;
+    }
+</style>
+</head>
+<body>
+
+<h1>Responsive Image Gallery</h1>
+
+<div class="filter-buttons">
+    <button onclick="filterImages('all')">All</button>
+    <button onclick="filterImages('nature')">Nature</button>
+    <button onclick="filterImages('city')">City</button>
+    <button onclick="filterImages('animals')">Animals</button>
+</div>
+
+<div class="gallery" id="gallery">
+    <img src="https://picsum.photos/id/1015/600/400" data-category="nature" alt="">
+    <img src="https://picsum.photos/id/1011/600/400" data-category="nature" alt="">
+    <img src="https://picsum.photos/id/1016/600/400" data-category="city" alt="">
+    <img src="https://picsum.photos/id/1012/600/400" data-category="animals" alt="">
+    <img src="https://picsum.photos/id/1019/600/400" data-category="city" alt="">
+    <img src="https://picsum.photos/id/1020/600/400" data-category="animals" alt="">
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+    <img id="lightbox-img" src="" alt="">
+    <div class="controls">
+        <button onclick="prevImage()">⏮ Prev</button>
+        <button onclick="closeLightbox()">❌ Close</button>
+        <button onclick="nextImage()">Next ⏭</button>
+    </div>
+</div>
+
+<script>
+    const gallery = document.getElementById("gallery").getElementsByTagName("img");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    let currentIndex = 0;
+
+    // Open lightbox
+    for (let i = 0; i < gallery.length; i++) {
+        gallery[i].addEventListener("click", function() {
+            currentIndex = i;
+            openLightbox(gallery[i].src);
+        });
+    }
+
+    function openLightbox(src) {
+        lightbox.style.display = "flex";
+        lightboxImg.src = src;
+    }
+
+    function closeLightbox() {
+        lightbox.style.display = "none";
+    }
+
+    function nextImage() {
+        currentIndex = (currentIndex + 1) % gallery.length;
+        lightboxImg.src = gallery[currentIndex].src;
+    }
+
+    function prevImage() {
+        currentIndex = (currentIndex - 1 + gallery.length) % gallery.length;
+        lightboxImg.src = gallery[currentIndex].src;
+    }
+
+    // Filter images
+    function filterImages(category) {
+        for (let img of gallery) {
+            if (category === "all" || img.dataset.category === category) {
+                img.style.display = "block";
+            } else {
+                img.style.display = "none";
+            }
+        }
+    }
+
+    // Keyboard navigation
+    document.addEventListener("keydown", function(e) {
+        if (lightbox.style.display === "flex") {
+            if (e.key === "ArrowRight") nextImage();
+            if (e.key === "ArrowLeft") prevImage();
+            if (e.key === "Escape") closeLightbox();
+        }
+    });
+</script>
+
+</body>
+</html>
